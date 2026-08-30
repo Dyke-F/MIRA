@@ -2,6 +2,20 @@
 
 Repository for reproducing the experiments for the MIRA manuscript.
 
+## Citation
+
+```bibtex
+@article{ferber2026mira,
+  title   = {Towards autonomous medical artificial intelligence agents},
+  author  = {Ferber, Dyke and ⟨…⟩ and Kather, Jakob Nikolas},
+  journal = {Nature},
+  volume  = {655},
+  pages   = {1282--1291},
+  year    = {2026},
+  doi     = {10.1038/s41586-026-10675-5}
+}
+```
+
 ## Scope
 
 - `src/` contains the core implementation, run entrypoints, evaluations, and structured data/output folders.
