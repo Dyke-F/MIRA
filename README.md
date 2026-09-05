@@ -14,20 +14,23 @@
 </p>
 
 ```mermaid
-flowchart LR
-    P("Patient simulator<br/>History and responses") <--> A("MIRA<br/>Medical agent")
-    A <--> T("Clinical tool layer<br/>11 tools · >85,000 actions")
-    T <--> E("FHIR EHR sandbox<br/>Read / write records")
-    A --> R("Encounter traces")
-    R --> V("Evaluation harness<br/>Diagnosis · guidelines<br/>Safety · robustness")
+flowchart TB
+    subgraph C["EHR-integrated clinical encounter"]
+        direction LR
+        P("Patient simulator<br/>History and responses") <--> A("MIRA<br/>Medical agent")
+        A <--> T("Clinical tool layer<br/>11 tools · >85,000 actions")
+        T <--> E("FHIR EHR sandbox<br/>Read / write records")
+    end
+    C -->|Encounter traces| V("Evaluation harness<br/>Diagnosis · guidelines · safety · robustness")
     classDef agent fill:#111827,stroke:#F97316,stroke-width:3px,color:#FFFFFF;
     classDef context fill:#F1F5F9,stroke:#94A3B8,stroke-width:1px,color:#0F172A;
     classDef tools fill:#FFF7ED,stroke:#F97316,stroke-width:1px,color:#7C2D12;
     classDef evaluation fill:#ECFDF5,stroke:#6EE7B7,stroke-width:1px,color:#064E3B;
     class A agent;
-    class P,E,R context;
+    class P,E context;
     class T tools;
     class V evaluation;
+    style C fill:#FFFFFF,stroke:#CBD5E1,stroke-width:1px,color:#475569;
     linkStyle default stroke:#64748B,stroke-width:1.5px;
 ```
 
