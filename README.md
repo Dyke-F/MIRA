@@ -59,7 +59,7 @@ The study evaluates simulated clinical encounters grounded in retrospective MIMI
 | Diagnostic accuracy versus board-certified physicians | **87.8% vs. 78.1%** | Same 311 cases; four board-certified physicians; P < 0.001 |
 | Diagnostic accuracy versus mixed-seniority physicians | **87.8% vs. 71.1%** | Same 311 cases; two board-certified physicians and four residents; P < 0.001 |
 | Prescribing-guideline adherence | **+35 percentage points** | Mean paired difference versus board-certified physicians |
-| Prescribing-safety audit | **No high-severity findings in five prespecified domains** | 56 cases: drug interactions, kidney-adjusted dosing, allergies, cardiac-rhythm risk, and opioid prescribing |
+| Prescribing-safety audit | **No high-severity findings in five prespecified domains** | 56 cases: drug interactions, kidney-adjusted dosing, allergies, cardiac-rhythm risk, and opioid prescribing. A sixth domain, therapeutic duplication, yielded three flags judged clinically reasonable. |
 
 Ten physicians participated across the two comparison cohorts. Robustness analyses also examined patient sex, language, anxiety and illness beliefs, plus simulator consistency, fidelity to the recorded history, and resistance to premature diagnostic disclosure under adversarial prompting.
 
