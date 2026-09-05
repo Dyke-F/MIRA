@@ -1,11 +1,46 @@
-# MIRA
+<a name="mira"></a>
 
-**An electronic health record–integrated medical AI agent and evaluation environment.**
+<h1 align="center">🩺 MIRA</h1>
 
-Research code accompanying **Ferber et al., Nature 655, 1282–1291 (2026)**:
-[**Towards autonomous medical artificial intelligence agents**](https://doi.org/10.1038/s41586-026-10675-5).
+<p align="center">
+  <strong>Medical Intelligence for Reasoning and Action</strong><br/>
+  An electronic health record–integrated medical AI agent and evaluation environment.
+</p>
 
-[📄 Paper](https://www.nature.com/articles/s41586-026-10675-5) · [Published results](#published-results) · [Getting started](#getting-started) · [Reproduction workflow](#reproduction-workflow) · [Citation](#citation)
+<p align="center">
+  <a href="https://www.nature.com/articles/s41586-026-10675-5">
+    <img src="https://img.shields.io/badge/Nature-2026-F97316?style=for-the-badge&amp;labelColor=111827" alt="Published in Nature (2026)" width="186"/>
+  </a>
+</p>
+
+```mermaid
+flowchart LR
+    P("Patient simulator<br/>History and responses") <--> A("MIRA<br/>Medical agent")
+    A <--> T("Clinical tool layer<br/>11 tools · >85,000 actions")
+    T <--> E("FHIR EHR sandbox<br/>Read / write records")
+    A --> R("Encounter traces")
+    R --> V("Evaluation harness<br/>Diagnosis · guidelines<br/>Safety · robustness")
+    classDef agent fill:#111827,stroke:#F97316,stroke-width:3px,color:#FFFFFF;
+    classDef context fill:#F1F5F9,stroke:#94A3B8,stroke-width:1px,color:#0F172A;
+    classDef tools fill:#FFF7ED,stroke:#F97316,stroke-width:1px,color:#7C2D12;
+    classDef evaluation fill:#ECFDF5,stroke:#6EE7B7,stroke-width:1px,color:#064E3B;
+    class A agent;
+    class P,E,R context;
+    class T tools;
+    class V evaluation;
+    linkStyle default stroke:#64748B,stroke-width:1.5px;
+```
+
+*Original repository schematic. EHR: electronic health record.*
+
+- 📄 **Publication:** [**Nature · 2026**](https://www.nature.com/articles/s41586-026-10675-5)  
+  *Towards autonomous medical artificial intelligence agents*  
+  Ferber et al. · Nature 655, 1282–1291 (2026).
+- 📊 [**Published results**](#published-results)
+- 🧩 [**Architecture and code**](#architecture-and-code)
+- ⚙️ [**Getting started**](#getting-started)
+- 🔬 [**Reproduction workflow**](#reproduction-workflow)
+- 📚 [**Citation / BibTeX**](#citation)
 
 MIRA — Medical Intelligence for Reasoning and Action — connects clinical reasoning to structured actions in a sandboxed electronic health record (EHR). It combines a patient-simulation loop, **11 clinical tools**, and **more than 85,000 possible clinical actions**, covering history taking, investigations, diagnosis, medication orders, procedures, and admission planning.
 
@@ -32,17 +67,6 @@ See the [paper and supplementary information](https://www.nature.com/articles/s4
 ## 🧩 Architecture and code
 
 The implementation separates agent orchestration, typed clinical tools, record operations using Fast Healthcare Interoperability Resources (FHIR), and evaluation. The published experiments used **o1-preview for planning** and **GPT-4o for simulation**.
-
-```mermaid
-flowchart LR
-    P[Patient simulator] <--> A[Medical agent]
-    A <--> T[11 clinical tools]
-    T <--> E[Sandboxed FHIR EHR]
-    A --> R[Encounter traces]
-    R --> V[Evaluation harness]
-```
-
-This is a repository-level schematic, not a reproduction of a journal figure.
 
 | Component | Entry points |
 | --- | --- |
