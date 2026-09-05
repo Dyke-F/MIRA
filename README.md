@@ -1,6 +1,6 @@
 <a name="mira"></a>
 
-<h1 align="center">🩺 MIRA</h1>
+<h1 align="center">MIRA</h1>
 
 <p align="center">
   <strong>Medical Intelligence for Reasoning and Action</strong><br/>
