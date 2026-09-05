@@ -5,11 +5,13 @@
 Research code accompanying **Ferber et al., Nature 655, 1282–1291 (2026)**:
 [**Towards autonomous medical artificial intelligence agents**](https://doi.org/10.1038/s41586-026-10675-5).
 
-[Paper](https://www.nature.com/articles/s41586-026-10675-5) · [Published results](#published-results) · [Getting started](#getting-started) · [Reproduction workflow](#reproduction-workflow) · [Citation](#citation)
+[📄 Paper](https://www.nature.com/articles/s41586-026-10675-5) · [Published results](#published-results) · [Getting started](#getting-started) · [Reproduction workflow](#reproduction-workflow) · [Citation](#citation)
 
 MIRA — Medical Intelligence for Reasoning and Action — connects clinical reasoning to structured actions in a sandboxed electronic health record (EHR). It combines a patient-simulation loop, **11 clinical tools**, and **more than 85,000 possible clinical actions**, covering history taking, investigations, diagnosis, medication orders, procedures, and admission planning.
 
-## Published results
+<a name="published-results"></a>
+
+## 📊 Published results
 
 The study evaluates simulated clinical encounters grounded in retrospective MIMIC-IV patient records. The full diagnostic benchmark and physician-comparison subset are reported separately.
 
@@ -25,7 +27,9 @@ Ten physicians participated across the two comparison cohorts. Robustness analys
 
 See the [paper and supplementary information](https://www.nature.com/articles/s41586-026-10675-5) for the full methods, statistical analyses, safety assessments, and study limitations. These are research-evaluation results, not evidence of prospective clinical deployment.
 
-## Architecture and code
+<a name="architecture-and-code"></a>
+
+## 🧩 Architecture and code
 
 The implementation separates agent orchestration, typed clinical tools, record operations using Fast Healthcare Interoperability Resources (FHIR), and evaluation. The published experiments used **o1-preview for planning** and **GPT-4o for simulation**.
 
@@ -49,7 +53,9 @@ This is a repository-level schematic, not a reproduction of a journal figure.
 | Agent and physician evaluation | [evaluations/](src/evaluations/README.md) |
 | Central paths and configuration | [paths.py](src/paths.py), [config.py](src/config.py), [.env.example](src/.env.example) |
 
-## Getting started
+<a name="getting-started"></a>
+
+## ⚙️ Getting started
 
 ### Prerequisites
 
@@ -73,7 +79,9 @@ Create a local `src/.env` using [src/.env.example](src/.env.example) as the temp
 
 The model names used in the publication identify the original experimental setup. Check provider access and configuration before running experiments; using a different model constitutes a new experimental condition.
 
-## Reproduction workflow
+<a name="reproduction-workflow"></a>
+
+## 🔬 Reproduction workflow
 
 The workflow is **dataset preparation → context preparation → local services → procedure database → simulations → evaluations**. Run shell commands from `MIRA/`; use the notebook working directories specified below. Read the linked component README before each stage.
 
@@ -171,7 +179,9 @@ Prepare its edited Excel inputs under `src/raw/inputs/optional_admission/pneumon
 
 Enum and medication-code-map regeneration are separate maintenance tasks, described in [MimicEnums/README.md](src/MimicEnums/README.md) and [codes/README.md](src/codes/README.md). Standard runs use the versioned mappings.
 
-## Data access and responsible use
+<a name="data-access-and-responsible-use"></a>
+
+## 🔒 Data access and responsible use
 
 MIMIC-IV is distributed through [PhysioNet](https://physionet.org/content/mimiciv/2.2/) under its own credentialing and data-use requirements. Obtain access directly from the data provider and follow the applicable requirements for processing, storage, and model-service use.
 
@@ -179,7 +189,9 @@ Keep source records, patient-level prompts, encounter transcripts, generated cli
 
 See [raw/README.md](src/raw/README.md) and [resources/README.md](src/resources/README.md) for the separation of input resources and generated outputs. The software is intended for research and evaluation in controlled environments.
 
-## Citation
+<a name="citation"></a>
+
+## 📚 Citation
 
 ```bibtex
 @article{ferber2026mira,
@@ -201,6 +213,8 @@ See [raw/README.md](src/raw/README.md) and [resources/README.md](src/resources/R
 }
 ```
 
-## Licenses and attribution
+<a name="licenses-and-attribution"></a>
+
+## ⚖️ Licenses and attribution
 
 Repository code is covered by the existing [MIT license](LICENSE). The [article](https://www.nature.com/articles/s41586-026-10675-5#rightslink) is published under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/), subject to its third-party credit lines. This README provides a new summary of the study rather than reproducing the article or its figures. Data, external models, and third-party software retain their own terms.
