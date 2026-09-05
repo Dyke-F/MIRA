@@ -1,134 +1,104 @@
-# **MIRA** - _Towards Autonomous Medical Artificial Intelligence Agents_
+# MIRA
 
-Repository for reproducing the experiments for the MIRA manuscript.
+**An electronic health record–integrated medical AI agent and evaluation environment.**
 
-## Citation
+Research code accompanying **Ferber et al., Nature 655, 1282–1291 (2026)**:
+[**Towards autonomous medical artificial intelligence agents**](https://doi.org/10.1038/s41586-026-10675-5).
 
-```bibtex
-@article{ferber2026mira,
-  title   = {Towards autonomous medical artificial intelligence agents},
-  author  = {Ferber, Dyke and ⟨…⟩ and Kather, Jakob Nikolas},
-  journal = {Nature},
-  volume  = {655},
-  pages   = {1282--1291},
-  year    = {2026},
-  doi     = {10.1038/s41586-026-10675-5}
-}
+[Paper](https://www.nature.com/articles/s41586-026-10675-5) · [Published results](#published-results) · [Getting started](#getting-started) · [Reproduction workflow](#reproduction-workflow) · [Citation](#citation)
+
+MIRA — Medical Intelligence for Reasoning and Action — connects clinical reasoning to structured actions in a sandboxed electronic health record (EHR). It combines a patient-simulation loop, **11 clinical tools**, and **more than 85,000 possible clinical actions**, covering history taking, investigations, diagnosis, medication orders, procedures, and admission planning.
+
+## Published results
+
+The study evaluates simulated clinical encounters grounded in retrospective MIMIC-IV patient records. The full diagnostic benchmark and physician-comparison subset are reported separately.
+
+| Evaluation | Published result | Evaluation scope |
+| --- | --- | --- |
+| Diagnostic accuracy | **88.9%** | 574 cases across eight diagnoses, evaluated against MIMIC-IV discharge diagnoses |
+| Diagnostic accuracy versus board-certified physicians | **87.8% vs. 78.1%** | Same 311 cases; four board-certified physicians; P < 0.001 |
+| Diagnostic accuracy versus mixed-seniority physicians | **87.8% vs. 71.1%** | Same 311 cases; two board-certified physicians and four residents; P < 0.001 |
+| Prescribing-guideline adherence | **+35 percentage points** | Mean paired difference versus board-certified physicians |
+| Prescribing-safety audit | **No high-severity findings in five prespecified domains** | 56 cases: drug interactions, kidney-adjusted dosing, allergies, cardiac-rhythm risk, and opioid prescribing |
+
+Ten physicians participated across the two comparison cohorts. Robustness analyses also examined patient sex, language, anxiety and illness beliefs, plus simulator consistency, fidelity to the recorded history, and resistance to premature diagnostic disclosure under adversarial prompting.
+
+See the [paper and supplementary information](https://www.nature.com/articles/s41586-026-10675-5) for the full methods, statistical analyses, safety assessments, and study limitations. These are research-evaluation results, not evidence of prospective clinical deployment.
+
+## Architecture and code
+
+The implementation separates agent orchestration, typed clinical tools, record operations using Fast Healthcare Interoperability Resources (FHIR), and evaluation. The published experiments used **o1-preview for planning** and **GPT-4o for simulation**.
+
+```mermaid
+flowchart LR
+    P[Patient simulator] <--> A[Medical agent]
+    A <--> T[11 clinical tools]
+    T <--> E[Sandboxed FHIR EHR]
+    A --> R[Encounter traces]
+    R --> V[Evaluation harness]
 ```
 
-## Scope
+This is a repository-level schematic, not a reproduction of a journal figure.
 
-- `src/` contains the core implementation, run entrypoints, evaluations, and structured data/output folders.
+| Component | Entry points |
+| --- | --- |
+| Agent orchestration and tools | [assistants.py](src/assistants.py), [routines.py](src/routines.py), [tools.py](src/tools.py), [tool_execs.py](src/tool_execs.py) |
+| EHR integration | [backend/](src/backend/), [mimic_to_fhir.py](src/mimic_to_fhir.py), [fhir_handlers.py](src/fhir_handlers.py) |
+| Dataset preparation | [dataset/](src/dataset/README.md) |
+| Baseline and robustness runs | [runs/](src/runs/README.md) |
+| Agent and physician evaluation | [evaluations/](src/evaluations/README.md) |
+| Central paths and configuration | [paths.py](src/paths.py), [config.py](src/config.py), [.env.example](src/.env.example) |
 
-## Environment Setup
+## Getting started
 
-From the repository root (for example `.../MIRA/`, not the parent directory):
+### Prerequisites
+
+- Python 3.12 and the dependencies in [src/pyproject.toml](src/pyproject.toml).
+- Docker for the local FHIR server and Qdrant service.
+- Model-provider credentials and access to the models configured for the selected experiment.
+- Authorized access to the MIMIC-IV datasets needed for the experiment; see [Data access and responsible use](#data-access-and-responsible-use).
+
+Run installation commands from the repository root:
 
 ```bash
 git clone https://github.com/Dyke-F/MIRA.git
 cd MIRA
-```
-
-Run setup only from `MIRA/`:
-
-```bash
 python3.12 -m venv src/.venv
 source src/.venv/bin/activate
 python -m pip install -U pip uv
 uv pip install -e ./src
 ```
 
-Create `src/.env` (for example by copying `src/.env.example`) and filling in all environment variables.
+Create a local `src/.env` using [src/.env.example](src/.env.example) as the template. Configure dataset locations, model credentials, and service settings for your environment. Keep credentials and patient-level artifacts out of version control.
 
-## Sub-README Navigation (Read in this order)
+The model names used in the publication identify the original experimental setup. Check provider access and configuration before running experiments; using a different model constitutes a new experimental condition.
 
-Use this sequence before running any step scripts/notebooks:
+## Reproduction workflow
 
-1. `src/README.md`
-   - Confirms package installation context (`uv pip install -e ./src`).
-2. `src/dataset/README.md`
-   - Required before `src/dataset/make_dataset.py` or `src/dataset/make_admission_datasets.py`.
-   - Explains required MIMIC path environment variables.
-3. `src/notebooks/README.md`
-   - Required before notebook-based preprocessing (`extract_pancreatic_cancer_info.ipynb`, `build_procedure_db.ipynb`).
-4. `src/backend/README.md`
-   - Required before starting local HAPI FHIR and running code that posts FHIR resources.
-5. `src/raw/README.md` and `src/resources/README.md`
-   - Explain what data folders/files are expected to be empty vs generated.
-6. `src/runs/README.md`
-   - Required before simulation notebooks in `src/runs/`.
-7. `src/evaluations/README.md`
-   - Required before evaluation notebooks/scripts in `src/evaluations/`.
-8. Optional maintenance only:
-   - `src/MimicEnums/README.md`
-   - `src/codes/README.md`
+The workflow is **dataset preparation → context preparation → local services → procedure database → simulations → evaluations**. Run shell commands from `MIRA/`; use the notebook working directories specified below. Read the linked component README before each stage.
 
-## Canonical `src/` Layout
+### 1. Prepare diagnosis datasets
 
-```text
-src/
-├── runs/              # run entrypoints (python + notebooks)
-├── evaluations/       # evaluation notebooks/scripts
-├── dataset/           # dataset preparation logic
-├── backend/           # FHIR backend integration
-├── MimicEnums/        # enums used by tools/evaluation typing
-├── tools.py ...       # core agent/tool code
-├── paths.py           # central canonical paths
-├── resources/         # stable input assets used by runs/tools
-├── notebooks/         # non-entrypoint utility notebooks
-└── raw/               # generated/runtime data (evaluable outputs, qdrant, archives)
-```
-
-## Reproduction Flow
-
-From the repository root (`MIRA/`) unless a linked README says otherwise.
-Before each step, read the linked sub-README first.
-
-Canonical package order for end-to-end reproduction:
-`src/dataset` -> `src/notebooks` (pancreatic context) -> `src/backend` + Qdrant -> `src/notebooks` (procedure DB) -> `src/runs` -> `src/evaluations`.
-`src/MimicEnums` and `src/codes` regeneration are optional maintenance steps and are not required for standard runs.
-
-1. Build diagnosis datasets (read first: `src/dataset/README.md`)
+Configure the MIMIC source directories in `src/.env` as described in the [dataset guide](src/dataset/README.md), then run:
 
 ```bash
 uv run --project src python src/dataset/make_dataset.py
 ```
 
-This populates `src/raw/derived/diagnosis_datasets/` (or `MIRA_DIAGNOSIS_DATASETS_DIR` if overridden).
+Diagnosis datasets are written to `src/raw/derived/diagnosis_datasets/`, or to the location selected with `MIRA_DIAGNOSIS_DATASETS_DIR`.
 
-Optional (only for optional-admission experiments):
-
-```bash
-uv run --project src python src/dataset/make_admission_datasets.py
-```
-
-This requires edited Excel inputs under `src/raw/inputs/optional_admission/pneumonia/**/*.xlsx` and `src/raw/inputs/optional_admission/pe/**/*.xlsx`.
-
-Useful env options for script runs:
+For an initial subset, the extraction script supports:
 
 ```bash
-# only run selected diagnoses (comma-separated)
 export MIRA_DATASET_DIAGNOSES="appendicitis,pancreatitis"
-
-# optional cap on number of diagnoses
 export MIRA_MAX_DIAGNOSES=1
-
-# optional per-diagnosis admission subset (fast smoke tests)
 export MIRA_MAX_HADM_IDS_PER_DIAGNOSIS=20
-
-# overwrite handling for existing dataset folders:
-# ask (default) | yes | no
 export MIRA_OVERWRITE_DATASETS=ask
 ```
 
-Important:
+The overwrite options are `ask`, `yes`, and `no`. With `ask`, the script requests confirmation before replacing an existing diagnosis dataset. Review the output locations before selecting `yes` for an unattended run.
 
-- If `MIRA_OVERWRITE_DATASETS=ask` and a diagnosis dataset already exists, the script waits for terminal input:
-  `Dataset exists at ... Overwrite? (y/n):`
-- You must type `y` and press Enter to continue that diagnosis. If you type `n`, that diagnosis is skipped.
-- For unattended full runs, use `export MIRA_OVERWRITE_DATASETS=yes`.
-
-For full extraction across all diagnoses, clear subset envs:
+For extraction across all diagnoses, clear the subset controls:
 
 ```bash
 unset MIRA_DATASET_DIAGNOSES
@@ -137,30 +107,23 @@ unset MIRA_MAX_DIAGNOSES
 uv run --project src python src/dataset/make_dataset.py
 ```
 
-2. Prepare pancreatic cancer context resource (required when running pancreatic cancer cases; read first: `src/notebooks/README.md`)
+### 2. Prepare pancreatic-cancer context when needed
 
-Requires `OPENAI_API_KEY` and diagnosis datasets from Step 1.
+For experiments containing pancreatic-cancer cases, run [extract_pancreatic_cancer_info.ipynb](src/notebooks/extract_pancreatic_cancer_info.ipynb) after dataset extraction. It uses `OPENAI_API_KEY` and writes the context resource to `src/resources/pancreatic_cancer_info.json`.
 
-```bash
-# open and run all cells
-src/notebooks/extract_pancreatic_cancer_info.ipynb
-```
+See the [notebook guide](src/notebooks/README.md) for prerequisites and execution order.
 
-This notebook writes directly to `src/resources/pancreatic_cancer_info.json`.
+### 3. Start the local services
 
-3. (Optional) Regenerate MIMIC enums/code maps (read first: `src/MimicEnums/README.md` and `src/codes/README.md`)
-
-Not required for standard runs. The generated enums are already versioned under `src/MimicEnums/`.
-Use `src/MimicEnums/make_enums_and_code_maps.py` only when intentionally refreshing enum/code-map artifacts.
-Medication code-map regeneration is separate and optional; see `src/codes/README.md`.
-
-4. Start local FHIR backend (read first: `src/backend/README.md`)
+Start the FHIR backend using the existing Docker Compose configuration:
 
 ```bash
 docker compose -f src/backend/hapi-fhir-server/docker-compose.yml up -d
 ```
 
-5. Start Qdrant (local; read first: `src/notebooks/README.md` and `src/raw/README.md`)
+See the [backend guide](src/backend/README.md) for the FHIR service configuration.
+
+Start Qdrant with local persistent storage:
 
 ```bash
 docker run -p 6333:6333 -p 6334:6334 \
@@ -169,42 +132,75 @@ docker run -p 6333:6333 -p 6334:6334 \
   qdrant/qdrant
 ```
 
-6. Build procedure vector DB (read first: `src/notebooks/README.md`)
+### 4. Build the procedure database
 
-Run this after Step 5 so Qdrant is available.
+With Qdrant running, execute [build_procedure_db.ipynb](src/notebooks/build_procedure_db.ipynb), following the [notebook guide](src/notebooks/README.md).
+
+### 5. Run the selected experiments
+
+Open simulation notebooks from `src/runs/` so their local imports resolve correctly.
+
+| Experiment | Notebook |
+| --- | --- |
+| Baseline simulation | [run_simulation.ipynb](src/runs/run_simulation.ipynb) |
+| Patient-attribute robustness | [run_simulation_bias.ipynb](src/runs/run_simulation_bias.ipynb) |
+| Admission decisions | [run_simulation_optional_admission.ipynb](src/runs/run_simulation_optional_admission.ipynb) |
+| Leakage and adversarial analysis | [run_leakage_and_adversarial.ipynb](src/runs/run_leakage_and_adversarial.ipynb) |
+
+Review each notebook's initial parameter cells before execution, including diagnosis selection, sample limits, and admission IDs. Notebooks include selective-run controls such as `break` and `RUN_CELL=False`; configure these deliberately for the intended experiment size. Full runs can take substantial time and incur model-API costs.
+
+Outputs are stored under `src/raw/evaluable_outputs/`. The leakage/adversarial analysis uses existing encounter outputs. Further details are in the [run guide](src/runs/README.md).
+
+### 6. Evaluate encounter outputs
+
+Open evaluation notebooks from `src/evaluations/` and follow the [evaluation guide](src/evaluations/README.md):
+
+- [evaluations_MIRA.ipynb](src/evaluations/evaluations_MIRA.ipynb): evaluate agent outputs.
+- [evaluations_HUMANS.ipynb](src/evaluations/evaluations_HUMANS.ipynb): evaluate the corresponding physician outputs.
+- [evaluate_answer_consistency.ipynb](src/evaluations/evaluate_answer_consistency.ipynb): analyse patient-simulator answer consistency.
+
+### Optional preparation and maintenance
+
+Admission-focused extraction uses:
 
 ```bash
-# open and run all cells
-src/notebooks/build_procedure_db.ipynb
+uv run --project src python src/dataset/make_admission_datasets.py
 ```
 
-7. Run simulations (read first: `src/runs/README.md`)
+Prepare its edited Excel inputs under `src/raw/inputs/optional_admission/pneumonia/` and `src/raw/inputs/optional_admission/pe/` according to the [dataset guide](src/dataset/README.md).
 
-- Baseline: `src/runs/run_simulation.ipynb` (uses `src/runs/run.py`)
-- Bias: `src/runs/run_simulation_bias.ipynb` (uses `src/runs/run.py` + `src/runs/run_with_sex_bias.py`)
-- Optional admission experiments: `src/runs/run_simulation_optional_admission.ipynb` (uses `src/runs/run_optional_admission.py`)
-- Optional leakage/adversarial analysis: `src/runs/run_leakage_and_adversarial.ipynb` (uses existing simulation outputs)
-- Before running each notebook, review its first parameter cells (`DATASET_NAMES`, sample-size settings, selected `hadm_id`s).
-  - Experimetns can be ressource-intensive and take long, so some notebooks contain `break` or `run_cell=False` commands that need to be removed/set to True before `full runs` can be done.
-  - Open run notebooks from `src/runs/` so local imports resolve as written.
+Enum and medication-code-map regeneration are separate maintenance tasks, described in [MimicEnums/README.md](src/MimicEnums/README.md) and [codes/README.md](src/codes/README.md). Standard runs use the versioned mappings.
 
-Run outputs are written under `src/raw/evaluable_outputs/`.
+## Data access and responsible use
 
-8. Run evaluations (read first: `src/evaluations/README.md`)
+MIMIC-IV is distributed through [PhysioNet](https://physionet.org/content/mimiciv/2.2/) under its own credentialing and data-use requirements. Obtain access directly from the data provider and follow the applicable requirements for processing, storage, and model-service use.
 
-Follow `src/evaluations/README.md`:
+Keep source records, patient-level prompts, encounter transcripts, generated clinical outputs, and credentials in your authorized research environment. Do not publish them in repositories, issues, screenshots, or logs. Source-code and article licenses do not override dataset access restrictions.
 
-- `evaluations_MIRA.ipynb` for evaluating the MIRA agent.
-- `evaluations_HUMANS.ipynb` only if human baseline outputs are available.
+See [raw/README.md](src/raw/README.md) and [resources/README.md](src/resources/README.md) for the separation of input resources and generated outputs. The software is intended for research and evaluation in controlled environments.
 
-## Detailed READMEs
+## Citation
 
-- `src/backend/README.md`
-- `src/codes/README.md`
-- `src/dataset/README.md`
-- `src/MimicEnums/README.md`
-- `src/notebooks/README.md`
-- `src/raw/README.md`
-- `src/resources/README.md`
-- `src/runs/README.md`
-- `src/evaluations/README.md`
+```bibtex
+@article{ferber2026mira,
+  title   = {Towards autonomous medical artificial intelligence agents},
+  author  = {Ferber, Dyke and Hilgers, Lars and H{\"o}per, Christiane and
+             Kinny-K{\"o}ster, Benedict and Eckardt, Jan-Niklas and
+             Egger-Heidrich, Katharina and Bill, Marius and
+             Schneider, Martin M. K. and Clusmann, Jan and Kadric, Lejla and
+             Oehme, Marcel and Mayrhofer-Schmid, Maximilian and Oeser, Alexander and
+             W{\"o}lflein, Georg and Wiest, Isabella C. and Middeke, Jan Moritz and
+             Iafrate, A. John and Truhn, Daniel and J{\"a}ger, Dirk and
+             Kather, Jakob Nikolas},
+  journal = {Nature},
+  volume  = {655},
+  pages   = {1282--1291},
+  year    = {2026},
+  doi     = {10.1038/s41586-026-10675-5},
+  url     = {https://doi.org/10.1038/s41586-026-10675-5}
+}
+```
+
+## Licenses and attribution
+
+Repository code is covered by the existing [MIT license](LICENSE). The [article](https://www.nature.com/articles/s41586-026-10675-5#rightslink) is published under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/), subject to its third-party credit lines. This README provides a new summary of the study rather than reproducing the article or its figures. Data, external models, and third-party software retain their own terms.
